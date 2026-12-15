@@ -6,7 +6,7 @@ from typing import ClassVar
 
 from organize.filter import FilterConfig
 
-from .common.timefilter import TimeFilter
+from .common.timefilter import TimeFilter, parse_mdls_datetime
 
 
 def read_date_lastused(path: Path) -> datetime:
@@ -14,7 +14,7 @@ def read_date_lastused(path: Path) -> datetime:
     out = subprocess.check_output(cmd, encoding="utf-8").strip()
     if out == "(null)":
         raise ValueError("date_lastused not available")
-    return datetime.strptime(out, "%Y-%m-%d %H:%M:%S %z")
+    return parse_mdls_datetime(out)
 
 
 class DateLastUsed(TimeFilter):
