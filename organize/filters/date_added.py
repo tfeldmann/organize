@@ -6,14 +6,13 @@ from typing import ClassVar
 
 from organize.filter import FilterConfig
 
-from .common.timefilter import TimeFilter
+from .common.timefilter import TimeFilter, parse_mdls_datetime
 
 
 def read_date_added(path: Path) -> datetime:
     cmd = ["mdls", "-name", "kMDItemDateAdded", "-raw", str(path)]
     out = subprocess.check_output(cmd, encoding="utf-8").strip()
-    dt = datetime.strptime(out, "%Y-%m-%d %H:%M:%S %z")
-    return dt
+    return parse_mdls_datetime(out)
 
 
 class DateAdded(TimeFilter):

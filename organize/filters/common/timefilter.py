@@ -11,6 +11,13 @@ from organize.output import Output
 from organize.resource import Resource
 
 
+def parse_mdls_datetime(value: str) -> datetime:
+    try:
+        return datetime.strptime(value, "%Y-%m-%d %H:%M:%S %z")
+    except ValueError:
+        return datetime.strptime(value, "%Y-%m-%d %I:%M:%S %p %z")
+
+
 @dataclass(config=ConfigDict(extra="forbid", arbitrary_types_allowed=True))
 class TimeFilter:
     years: int = 0

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `date_added` and `date_lastused` now parse 12-hour `mdls` output (#514)
+
 ## v3.4.0 (2026-11-15)
 
 - Python >= 3.11 is now required
