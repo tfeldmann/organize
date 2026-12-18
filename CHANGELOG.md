@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `rename_template` now supports source file placeholders such as `{relative_path}` and filter values such as `{lastmodified}` (#484).
+
 ## v3.4.0 (2026-11-15)
 
 - Python >= 3.11 is now required
