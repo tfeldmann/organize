@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Security: on Linux and macOS the `shell` action no longer lets file names and other
+  placeholder values be run by the shell (#515). A value is always passed as literal text,
+  so an unquoted placeholder is no longer split into several arguments.
+
 ## v3.4.0 (2026-11-15)
 
 - Python >= 3.11 is now required
