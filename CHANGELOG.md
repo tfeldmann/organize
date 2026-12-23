@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- `size` filter reports conditions it can't parse (e.g. `> 10 megabytes`) instead of
+  ignoring them and matching every file
+
 ## v3.4.0 (2026-11-15)
 
 - Python >= 3.11 is now required
