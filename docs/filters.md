@@ -188,6 +188,22 @@ rules:
       - delete
 ```
 
+## executable
+
+::: organize.filters.Executable
+
+On Unix, this checks the execute bits for the owner, group and others.
+For directories, these bits control traversal.
+
+```yaml
+rules:
+  - locations: ~/bin
+    filters:
+      - executable
+    actions:
+      - echo: "{path}"
+```
+
 ## exif
 
 ::: organize.filters.Exif

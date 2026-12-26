@@ -3,6 +3,7 @@ from .date_added import DateAdded
 from .date_lastused import DateLastUsed
 from .duplicate import Duplicate
 from .empty import Empty
+from .executable import Executable
 from .exif import Exif
 from .extension import Extension
 from .filecontent import FileContent
@@ -21,6 +22,7 @@ ALL = (
     DateLastUsed,
     Duplicate,
     Empty,
+    Executable,
     Exif,
     Extension,
     FileContent,
