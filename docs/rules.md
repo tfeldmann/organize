@@ -54,6 +54,10 @@ The rule options in detail:
 - **actions** (`list`): A list of [actions](actions.md)
 - **tags** (`list`): A list of [tags](configuration.md#running-specific-rules-of-your-config)
 
+Each filter exception adds one error to the final report. With `filter_mode: any`,
+another filter can still match the same file. If the actions succeed, the report
+counts both the success and the filter error.
+
 ## Targeting directories
 
 When `targets` is set to `dirs`, organize will work on the folders, not on files.

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Count filter exceptions in the final error total, including when a different
+  filter matches the same file in `any` mode.
+
 ## v3.4.0 (2026-11-15)
 
 - Python >= 3.11 is now required

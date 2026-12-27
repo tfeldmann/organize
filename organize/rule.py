@@ -288,6 +288,7 @@ class Rule(BaseModel):
                 res=res,
                 output=output,
             )
+            summary.errors += res.filter_errors
             if result:
                 current_action = None
                 try:
