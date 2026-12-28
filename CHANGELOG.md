@@ -5,6 +5,9 @@
 - Security: on Linux and macOS the `shell` action no longer lets file names and other
   placeholder values be run by the shell (#515). A value is always passed as literal text,
   so an unquoted placeholder is no longer split into several arguments.
+- `size` filter reports conditions it can't parse (e.g. `> 10 megabytes`) instead of
+  ignoring them and matching every file
+- Console output and the `write` action escape undecodable filename bytes so processing can continue (#429).
 
 ## v3.4.0 (2026-11-15)
 

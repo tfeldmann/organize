@@ -1,7 +1,7 @@
 import pytest
 from conftest import make_files, read_files
 
-from organize import Config
+from organize import Config, ConfigError
 from organize.filters import Size
 
 
@@ -30,6 +30,37 @@ def test_other():
     assert Size("<100 Mb").matches(20)
     assert Size("<100 Mb, <10 mb, <1 mb, > 0").matches(20)
     assert Size(["<100 Mb", ">= 0 Tb"]).matches(20)
+
+
+@pytest.mark.parametrize(
+    "condition",
+    ("> 10 megabytes", "10 kilobytes", "> 5 GB.", ">1.", "≥ 5 MB", "abc", "=> 5 MB"),
+)
+def test_invalid_condition(condition):
+    with pytest.raises(ValueError, match="Invalid size format"):
+        Size(condition)
+    with pytest.raises(ValueError, match="Invalid size format"):
+        Size(["> 1 kB", condition])
+
+
+def test_empty_condition():
+    assert Size("> 20k,").matches(20001)
+    assert not Size("> 20k,").matches(20000)
+
+
+def test_invalid_condition_in_config(fs):
+    make_files({"small": "0", "big": "0" * 2000}, "test")
+    config = """
+        rules:
+        - locations: "test"
+          filters:
+            - size: '> 10 megabytes'
+          actions:
+            - delete
+        """
+    with pytest.raises(ConfigError, match="Invalid size format"):
+        Config.from_string(config).execute(simulate=False)
+    assert read_files("test") == {"small": "0", "big": "0" * 2000}
 
 
 def test_size_zero(fs):

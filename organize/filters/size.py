@@ -56,17 +56,20 @@ def create_constraints(inp: str):
     """
     parts = str(inp).replace(" ", "").lower().split(",")
     for part in parts:
+        if not part.strip():  # e.g. after a trailing comma
+            continue
+        reg_match = SIZE_REGEX.match(part)
+        if reg_match is None:
+            raise ValueError(f"Invalid size format: {part}")
         try:
-            reg_match = SIZE_REGEX.match(part)
-            if reg_match:
-                match = reg_match.groupdict()
-                op = OPERATORS[match["op"]]
-                num = float(match["num"]) if "." in match["num"] else int(match["num"])
-                unit = match["unit"]
-                base = 1024 if unit.endswith("i") else 1000
-                exp = "kmgtpezy".index(unit[0]) + 1 if unit else 0
-                numbytes = num * base**exp
-                yield (op, numbytes)
+            match = reg_match.groupdict()
+            op = OPERATORS[match["op"]]
+            num = float(match["num"]) if "." in match["num"] else int(match["num"])
+            unit = match["unit"]
+            base = 1024 if unit.endswith("i") else 1000
+            exp = "kmgtpezy".index(unit[0]) + 1 if unit else 0
+            numbytes = num * base**exp
+            yield (op, numbytes)
         except (AttributeError, KeyError, IndexError, ValueError, TypeError) as e:
             raise ValueError(f"Invalid size format: {part}") from e
 
@@ -126,7 +129,7 @@ class Size:
     conditions are satisfied.
 
     - Accepts all units from KB to YB.
-    - If no unit is given, kilobytes are assumend.
+    - If no unit is given, bytes are assumed.
     - If binary prefix is given (KiB, GiB) the size is calculated using base 1024.
 
     **Returns:**
