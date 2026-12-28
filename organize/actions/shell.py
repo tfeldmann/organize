@@ -1,3 +1,4 @@
+import os
 import subprocess
 from typing import ClassVar
 
@@ -7,7 +8,7 @@ from pydantic.dataclasses import dataclass
 from organize.action import ActionConfig
 from organize.output import Output
 from organize.resource import Resource
-from organize.template import Template, render
+from organize.template import Template, render, render_shell
 
 # TODO: Terminal waterfall: https://github.com/Textualize/rich/discussions/2985
 
@@ -16,6 +17,10 @@ from organize.template import Template, render
 class Shell:
     """
     Executes a shell command
+
+    On Linux and macOS, placeholder values such as `{path}` are passed to the shell as
+    literal text, so a file name cannot run commands. Don't pass them on to something
+    that runs its argument as code, like `bash -c` or `eval`.
 
     Attributes:
         cmd (str): The command to execute.
@@ -56,9 +61,14 @@ class Shell:
 
         if not simulate or self.run_in_simulation:
             output.msg(res=res, msg=f"$ {full_cmd}", sender=self)
+            command, env = full_cmd, None
+            if os.name == "posix":
+                command, values = render_shell(self.cmd, res.dict())
+                env = {**os.environ, **values}
             try:
                 call = subprocess.run(
-                    full_cmd,
+                    command,
+                    env=env,
                     check=True,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT,
