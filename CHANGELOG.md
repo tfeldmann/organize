@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Add an `executable` filter for files and directories (#494)
 - `size` filter reports conditions it can't parse (e.g. `> 10 megabytes`) instead of
   ignoring them and matching every file
 - Console output and the `write` action escape undecodable filename bytes so processing can continue (#429).
