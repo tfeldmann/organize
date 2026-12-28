@@ -1,10 +1,13 @@
 import pytest
+from pyfakefs.helpers import set_uid
 
 from organize import Config
 
 
 @pytest.mark.parametrize("targets", ["files", "dirs"])
 def test_executable(fs, testoutput, targets):
+    # pyfakefs hides directories without the owner's execute bit from normal users
+    set_uid(0)
     create = fs.create_file if targets == "files" else fs.create_dir
     for name, bits in [
         ("owner", 0o100),
