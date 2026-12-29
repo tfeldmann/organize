@@ -1,7 +1,9 @@
 import os
 from datetime import date, datetime
+from pathlib import Path
 
 import jinja2
+from jinja2.sandbox import SandboxedEnvironment
 
 # variables that should be always available in a template
 BASIC_VARS = {
@@ -10,6 +12,27 @@ BASIC_VARS = {
     "utcnow": datetime.utcnow,
     "today": date.today,
 }
+
+# Mutating pathlib.Path methods must not run during template rendering
+# (including `organize sim`).
+_UNSAFE_PATH_METHODS = frozenset(
+    {
+        "chmod",
+        "hardlink_to",
+        "lchmod",
+        "link_to",
+        "mkdir",
+        "open",
+        "rename",
+        "replace",
+        "rmdir",
+        "symlink_to",
+        "touch",
+        "unlink",
+        "write_bytes",
+        "write_text",
+    }
+)
 
 
 def finalize_placeholder(x):
@@ -21,7 +44,16 @@ def finalize_placeholder(x):
     return x
 
 
-Template = jinja2.Environment(
+class _OrganizeEnvironment(SandboxedEnvironment):
+    def is_safe_callable(self, obj):
+        owner = getattr(obj, "__self__", None)
+        name = getattr(obj, "__name__", None)
+        if isinstance(owner, Path) and name in _UNSAFE_PATH_METHODS:
+            return False
+        return super().is_safe_callable(obj)
+
+
+Template = _OrganizeEnvironment(
     variable_start_string="{",
     variable_end_string="}",
     autoescape=False,
