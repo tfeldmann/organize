@@ -6,6 +6,9 @@
 - `size` filter reports conditions it can't parse (e.g. `> 10 megabytes`) instead of
   ignoring them and matching every file
 - Console output and the `write` action escape undecodable filename bytes so processing can continue (#429).
+- `rename` and `move` can change the case of a filename (e.g. `a.PDF` to `a.pdf`) on
+  case-insensitive file systems. This was treated as a conflict of the file with itself,
+  and `on_conflict: overwrite` deleted the file.
 
 ## v3.4.0 (2026-11-15)
 
