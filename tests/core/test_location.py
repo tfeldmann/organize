@@ -1,6 +1,7 @@
 from pathlib import Path
 
-from conftest import make_files
+import pytest
+from conftest import make_files, read_files
 
 from organize import Config
 
@@ -104,3 +105,45 @@ def test_at_sign_in_path(fs):
 
     assert (Path(test_path) / "foo.txt").exists()
     assert (Path(test_path) / "bar.txt").exists()
+
+
+@pytest.mark.parametrize(
+    "location, expected",
+    [
+        ("path: test", ["top.txt", "nested.txt"]),
+        ("{path: test, search: breadth}", ["top.txt", "nested.txt"]),
+        ("{path: test, search: depth}", ["nested.txt", "top.txt"]),
+    ],
+)
+def test_search(fs, testoutput, location, expected):
+    make_files({"top.txt": "", "folder": {"nested.txt": ""}}, "test")
+    Config.from_string(
+        f"""
+        rules:
+          - locations:
+              - {location}
+            subfolders: true
+            actions:
+              - echo: '{{path.name}}'
+        """
+    ).execute(simulate=False, output=testoutput)
+    assert testoutput.messages == expected
+
+
+def test_search_depth_deletes_nested_empty_folders(fs):
+    make_files({"a": {"b": {"c": {}}}, "keep": {"file.txt": "", "d": {}}}, "test")
+    Config.from_string(
+        """
+        rules:
+          - locations:
+              - path: test
+                search: depth
+            targets: dirs
+            subfolders: true
+            filters:
+              - empty
+            actions:
+              - delete
+        """
+    ).execute(simulate=False)
+    assert read_files("test") == {"keep": {"file.txt": ""}}

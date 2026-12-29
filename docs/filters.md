@@ -182,6 +182,7 @@ rules:
     locations:
       - path: ~/Desktop
         max_depth: null
+        search: depth
     filters:
       - empty
     actions:
