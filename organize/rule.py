@@ -226,7 +226,7 @@ class Rule(BaseModel):
                 max_depth=max_depth,
                 filter_dirs=location.filter_dirs,
                 filter_files=location.filter,
-                method="breadth",
+                method=location.search,
                 exclude_dirs=exclude_dirs,
                 exclude_files=exclude_files,
             )

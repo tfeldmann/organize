@@ -62,9 +62,10 @@ in subdirectories of `location`.
 Maximum directory depth to search.
 
 **search** (`"breadth"` or `"depth"`)<br>
-Whether to use breadth or depth search to recurse into subfolders. Note that if you
-want to move or delete files from this location, this has to be set to `"depth"`.
-_(Default: `"depth"`)_
+Whether to use breadth or depth search to recurse into subfolders. With `"breadth"` a
+folder is handled before its subfolders, with `"depth"` the subfolders come first. Use
+`"depth"` together with `targets: dirs` to delete nested empty folders or to rename
+folders on all levels. _(Default: `"breadth"`)_
 
 **exclude_files** (`List[str]`)<br>
 A list of filename patterns that should be excluded in this location, e.g. `["~*"]`.

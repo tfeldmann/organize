@@ -119,6 +119,7 @@ rules:
     locations:
       - path: "~/Downloads"
         max_depth: null
+        search: depth
     targets: dirs
     filters:
       - empty
