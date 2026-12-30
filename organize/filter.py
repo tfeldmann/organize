@@ -56,6 +56,7 @@ class All:
             except Exception as e:  # noqa: BLE001
                 output.msg(res=res, level="error", msg=str(e), sender=filter)
                 logger.exception(e)
+                res.filter_errors += 1
                 return False
         return True
 
@@ -74,4 +75,5 @@ class Any:
             except Exception as e:  # noqa: BLE001
                 output.msg(res=res, level="error", msg=str(e), sender=filter)
                 logger.exception(e)
+                res.filter_errors += 1
         return result

@@ -6,6 +6,8 @@
 - `size` filter reports conditions it can't parse (e.g. `> 10 megabytes`) instead of
   ignoring them and matching every file
 - Console output and the `write` action escape undecodable filename bytes so processing can continue (#429).
+- Count filter exceptions in the final error total, including when a different
+  filter matches the same file in `any` mode.
 
 ## v3.4.0 (2026-11-15)
 

@@ -39,6 +39,8 @@ class Resource:
     rule_nr: int = 0
     vars: builtins.dict[str, Any] = field(default_factory=dict)
     walker_skip_pathes: set[Path] = field(default_factory=set)
+    # A resource can match an 'any' rule even if another filter raised.
+    filter_errors: int = field(default=0, init=False, repr=False, compare=False)
 
     def relative_path(self) -> Path | None:
         if self.basedir is None:
