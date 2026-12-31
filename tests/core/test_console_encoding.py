@@ -15,6 +15,7 @@ def test_output_survives_limited_stdout_encoding(tmp_path):
     proc = subprocess.run(
         [sys.executable, "-m", "organize", "sim", "--stdin"],
         input=config.encode(),
+        check=False,
         capture_output=True,
         cwd=tmp_path,
         env={
