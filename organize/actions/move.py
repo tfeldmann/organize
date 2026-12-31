@@ -10,6 +10,7 @@ from organize.resource import Resource
 from organize.template import Template, render
 
 from .common.conflict import ConflictMode, resolve_conflict
+from .common.copy_file import copy_file
 from .common.target_path import prepare_target_path
 
 
@@ -93,7 +94,7 @@ class Move:
         output.msg(res=res, msg=f"Move to {dst}", sender=self)
         res.walker_skip_pathes.add(dst)
         if not simulate:
-            shutil.move(src=res.path, dst=dst)
+            shutil.move(src=res.path, dst=dst, copy_function=copy_file)
 
         # continue with the new path
         res.path = dst

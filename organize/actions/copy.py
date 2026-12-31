@@ -10,6 +10,7 @@ from organize.resource import Resource
 from organize.template import Template, render
 
 from .common.conflict import ConflictMode, resolve_conflict
+from .common.copy_file import copy_file
 from .common.target_path import prepare_target_path
 
 
@@ -96,9 +97,9 @@ class Copy:
         res.walker_skip_pathes.add(dst)
         if not simulate:
             if res.is_dir():
-                shutil.copytree(src=res.path, dst=dst)
+                shutil.copytree(src=res.path, dst=dst, copy_function=copy_file)
             else:
-                shutil.copy2(src=res.path, dst=dst)
+                copy_file(src=res.path, dst=dst)
 
         # continue with either the original path or the path to the copy
         if self.continue_with == "copy":
