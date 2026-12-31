@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -123,3 +124,20 @@ def test_rename_existing_message_contains_new_filename(fs, capsys):
 
     events = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
     assert events[-1]["msg"] == 'Renaming existing to: "other2.txt"'
+
+
+def test_deduplicate_compares_contents_if_size_and_mtime_match(fs):
+    make_files({"file.txt": "aaaa", "other.txt": "bbbb"}, "test")
+    os.utime("test/file.txt", (1_000_000_000, 1_000_000_000))
+    os.utime("test/other.txt", (1_000_000_000, 1_000_000_000))
+
+    result = resolve_conflict(
+        dst=Path("test/other.txt"),
+        res=Resource(path=Path("test/file.txt")),
+        conflict_mode="deduplicate",
+        rename_template=Template.from_string("{name} {counter}{extension}"),
+        simulate=False,
+        output=JSONL(),
+    )
+    assert not result.skip_action
+    assert result.use_dst == Path("test/other 2.txt")

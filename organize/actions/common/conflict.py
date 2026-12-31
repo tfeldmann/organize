@@ -108,7 +108,7 @@ def resolve_conflict(
         return ConflictResult(skip_action=False, use_dst=dst)
 
     elif conflict_mode == "deduplicate":
-        if filecmp.cmp(res.path, dst, shallow=True):
+        if filecmp.cmp(res.path, dst, shallow=False):
             _print("Duplicate skipped.")
             return ConflictResult(skip_action=True, use_dst=res.path)
         else:
