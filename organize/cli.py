@@ -41,6 +41,7 @@ Options:
 import os
 import sys
 from functools import partial
+from io import TextIOWrapper
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -247,6 +248,10 @@ def _split_tags(val: str | None) -> Tags:
 
 
 def cli(argv: list[str] | str | None = None) -> None:
+    # A redirected stdout on Windows uses a legacy code page (e.g. cp1252) which
+    # can't encode all characters. Escape those instead of crashing.
+    if isinstance(sys.stdout, TextIOWrapper):
+        sys.stdout.reconfigure(errors="backslashreplace")
     enable_logfile()
     assert __doc__ is not None
     parsed_args = docopt(
