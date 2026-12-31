@@ -6,6 +6,8 @@
 - `size` filter reports conditions it can't parse (e.g. `> 10 megabytes`) instead of
   ignoring them and matching every file
 - Console output and the `write` action escape undecodable filename bytes so processing can continue (#429).
+- `move` and `copy` no longer leave truncated or empty files behind if copying fails, e.g.
+  because the disk is full (#342)
 
 ## v3.4.0 (2026-11-15)
 
