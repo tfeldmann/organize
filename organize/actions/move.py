@@ -31,7 +31,10 @@ class Move:
 
         on_conflict (str):
             What should happen in case **dest** already exists.
-            One of `skip`, `overwrite`, `trash`, `rename_new` and `rename_existing`.
+            One of `skip`, `overwrite`, `deduplicate`, `trash`, `rename_new` and
+            `rename_existing`.
+            `deduplicate` skips the action if a file with identical contents already
+            exists at **dest** and otherwise works like `rename_new`.
             Defaults to `rename_new`.
 
         rename_template (str):
