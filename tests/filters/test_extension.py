@@ -23,6 +23,16 @@ def test_extension(path, match, suffix):
     assert result_suffix == suffix
 
 
+def test_numeric_extensions():
+    zero = Extension(0)
+    assert zero.suffix_match(Path("part.0")) == ("0", True)
+    assert not zero.suffix_match(Path("part.txt"))[1]
+    assert Extension(123).suffix_match(Path("part.123"))[1]
+    mixed = Extension([123, ".TXT"])
+    assert mixed.suffix_match(Path("part.123"))[1]
+    assert mixed.suffix_match(Path("part.txt"))[1]
+
+
 def test_extension_empty_needs_a_suffix():
     assert not Extension().suffix_match(Path("LICENSE"))[1]
 
