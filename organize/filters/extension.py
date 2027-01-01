@@ -12,7 +12,7 @@ from organize.validators import flatten
 
 
 def convert_to_list(v):
-    if not v:
+    if v is None:
         return []
     if isinstance(v, str):
         return v.split()
@@ -49,9 +49,12 @@ class Extension:
     )
 
     @field_validator("extensions", mode="before")
+    def flatten_extensions(cls, v):
+        return flatten(convert_to_list(v))
+
+    @field_validator("extensions")
     def normalize_extensions(cls, v):
-        as_list = convert_to_list(v)
-        return set(map(normalize_extension, flatten(list(as_list))))
+        return set(map(normalize_extension, v))
 
     def suffix_match(self, path: Path) -> tuple[str, bool]:
         suffix = path.suffix.lstrip(".")
