@@ -19,6 +19,13 @@ def test_constrains_mope1():
     assert Size("0").matches(0)
 
 
+def test_fractional_unit_at_exact_byte_boundary():
+    assert Size("1.001 kB").matches(1001)
+    assert Size("<= 1.001 kB").matches(1001)
+    assert not Size("> 1.001 kB").matches(1001)
+    assert Size("0.125 KiB").matches(128)
+
+
 def test_constrains_base():
     assert Size(">1kb,<1kib").matches(1010)
     assert Size(">1k,<1ki").matches(1010)

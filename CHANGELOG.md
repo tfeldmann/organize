@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Match fractional `size` conditions exactly at byte boundaries (e.g. `1.001 kB` equals 1001 bytes).
 - Add an `executable` filter for files and directories (#494)
 - `size` filter reports conditions it can't parse (e.g. `> 10 megabytes`) instead of
   ignoring them and matching every file

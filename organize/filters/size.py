@@ -1,6 +1,7 @@
 import operator
 import re
 from collections.abc import Iterable
+from fractions import Fraction
 from pathlib import Path
 from typing import ClassVar
 
@@ -64,7 +65,7 @@ def create_constraints(inp: str):
         try:
             match = reg_match.groupdict()
             op = OPERATORS[match["op"]]
-            num = float(match["num"]) if "." in match["num"] else int(match["num"])
+            num = Fraction(match["num"]) if "." in match["num"] else int(match["num"])
             unit = match["unit"]
             base = 1024 if unit.endswith("i") else 1000
             exp = "kmgtpezy".index(unit[0]) + 1 if unit else 0
