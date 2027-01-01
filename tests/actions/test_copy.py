@@ -1,3 +1,5 @@
+import os
+
 import pytest
 from conftest import make_files, read_files
 
@@ -174,6 +176,30 @@ def test_copy_deduplicate_conflict(fs):
         },
         "dst.txt": "src",
         "dst 2.txt": "src2",
+    }
+
+
+def test_copy_deduplicate_keeps_different_file_with_same_size_and_mtime(fs):
+    make_files({"inbox": {"a.txt": "bbbb"}, "archive": {"a.txt": "aaaa"}}, "test")
+    os.utime("/test/inbox/a.txt", (1_000_000_000, 1_000_000_000))
+    os.utime("/test/archive/a.txt", (1_000_000_000, 1_000_000_000))
+
+    Config.from_string(
+        """
+        rules:
+          - locations: "/test/inbox"
+            actions:
+              - copy:
+                  dest: "/test/archive/"
+                  on_conflict: deduplicate
+                  continue_with: original
+              - delete
+        """
+    ).execute(simulate=False)
+
+    assert read_files("test") == {
+        "inbox": {},
+        "archive": {"a.txt": "aaaa", "a 2.txt": "bbbb"},
     }
 
 

@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -123,3 +124,58 @@ def test_rename_existing_message_contains_new_filename(fs, capsys):
 
     events = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
     assert events[-1]["msg"] == 'Renaming existing to: "other2.txt"'
+
+
+def resolve_deduplicate(src: str, dst: str):
+    return resolve_conflict(
+        dst=Path(dst),
+        res=Resource(path=Path(src)),
+        conflict_mode="deduplicate",
+        rename_template=Template.from_string("{name} {counter}{extension}"),
+        simulate=False,
+        output=JSONL(),
+    )
+
+
+def set_mtime(*paths: str, mtime: int = 1_000_000_000):
+    for path in paths:
+        os.utime(path, (mtime, mtime))
+
+
+def test_deduplicate_skips_identical_files(fs):
+    make_files({"file.txt": "aaaa", "other.txt": "aaaa"}, "test")
+
+    result = resolve_deduplicate("test/file.txt", "test/other.txt")
+
+    assert result.skip_action
+    assert result.use_dst == Path("test/file.txt")
+
+
+def test_deduplicate_compares_contents_if_size_and_mtime_match(fs):
+    make_files({"file.txt": "aaaa", "other.txt": "bbbb"}, "test")
+    set_mtime("test/file.txt", "test/other.txt")
+
+    result = resolve_deduplicate("test/file.txt", "test/other.txt")
+
+    assert not result.skip_action
+    assert result.use_dst == Path("test/other 2.txt")
+
+
+def test_deduplicate_compares_contents_again_if_destination_was_replaced(fs):
+    make_files({"file.txt": "aaaa", "other.txt": "aaaa"}, "test")
+    set_mtime("test/file.txt", "test/other.txt")
+    assert resolve_deduplicate("test/file.txt", "test/other.txt").skip_action
+
+    Path("test/other.txt").write_text("bbbb")
+    set_mtime("test/other.txt")
+
+    assert not resolve_deduplicate("test/file.txt", "test/other.txt").skip_action
+
+
+def test_deduplicate_never_skips_folders(fs):
+    make_files({"src": {"a.txt": "a"}, "dst": {"a.txt": "a"}}, "test")
+
+    result = resolve_deduplicate("test/src", "test/dst")
+
+    assert not result.skip_action
+    assert result.use_dst == Path("test/dst 2")

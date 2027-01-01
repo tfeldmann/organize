@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import filecmp
+import stat
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NamedTuple
 
@@ -20,6 +20,28 @@ ConflictMode = Literal[
 class ConflictResult(NamedTuple):
     skip_action: bool  # Whether to skip the current action
     use_dst: Path  # The Path to continue with
+
+
+def same_content(a: Path, b: Path, *, chunksize: int = 1024 * 1024) -> bool:
+    """
+    Whether `a` and `b` are regular files with identical contents.
+
+    The contents are always read if the sizes match. `filecmp.cmp` is not used here
+    because it caches results by path, size and modification time.
+    """
+    stat_a, stat_b = a.stat(), b.stat()
+    if not (stat.S_ISREG(stat_a.st_mode) and stat.S_ISREG(stat_b.st_mode)):
+        return False
+    if stat_a.st_size != stat_b.st_size:
+        return False
+    with a.open("rb") as file_a, b.open("rb") as file_b:
+        while True:
+            chunk_a = file_a.read(chunksize)
+            chunk_b = file_b.read(chunksize)
+            if chunk_a != chunk_b:
+                return False
+            if not chunk_a:
+                return True
 
 
 def next_free_name(dst: Path, template: Template) -> Path:
@@ -108,7 +130,7 @@ def resolve_conflict(
         return ConflictResult(skip_action=False, use_dst=dst)
 
     elif conflict_mode == "deduplicate":
-        if filecmp.cmp(res.path, dst, shallow=True):
+        if same_content(res.path, dst):
             _print("Duplicate skipped.")
             return ConflictResult(skip_action=True, use_dst=res.path)
         else:
