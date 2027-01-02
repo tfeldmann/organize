@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `rename_template` now supports source file placeholders such as `{relative_path}` and filter values such as `{lastmodified}` (#484).
 - Add an `executable` filter for files and directories (#494)
 - `size` filter reports conditions it can't parse (e.g. `> 10 megabytes`) instead of
   ignoring them and matching every file

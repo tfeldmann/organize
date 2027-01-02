@@ -22,7 +22,7 @@ class ConflictResult(NamedTuple):
     use_dst: Path  # The Path to continue with
 
 
-def next_free_name(dst: Path, template: Template) -> Path:
+def next_free_name(dst: Path, template: Template, res: Resource | None = None) -> Path:
     """
     Increments {counter} in the template until the given resource does not exist.
 
@@ -30,7 +30,10 @@ def next_free_name(dst: Path, template: Template) -> Path:
         dst (Path):
             The destination path.
         template (jinja2.Template):
-            A jinja2 template with placeholders for {name}, {extension} and {counter}
+            A jinja2 template with placeholders for {name}, {extension} and {counter}.
+        res (Resource):
+            The source of additional placeholders. The destination's {name} and
+            {extension} take precedence over values from filters.
 
     Raises:
         ValueError if no free name can be found with the given template.
@@ -40,14 +43,12 @@ def next_free_name(dst: Path, template: Template) -> Path:
     """
     if not dst.exists():
         return dst
+    args = res.dict() if res is not None else {}
+    args.update(name=dst.stem, extension=dst.suffix)
     counter = 2
     prev_candidate = None
     while True:
-        args = {
-            "name": dst.stem,
-            "extension": dst.suffix,
-            "counter": counter,
-        }
+        args["counter"] = counter
         new_name = render(template, args)
         candidate = dst.with_name(new_name)
         if not candidate.exists():
@@ -115,6 +116,7 @@ def resolve_conflict(
             new_path = next_free_name(
                 dst=dst,
                 template=rename_template,
+                res=res,
             )
             return ConflictResult(skip_action=False, use_dst=new_path)
 
@@ -122,6 +124,7 @@ def resolve_conflict(
         new_path = next_free_name(
             dst=dst,
             template=rename_template,
+            res=res,
         )
         return ConflictResult(skip_action=False, use_dst=new_path)
 
@@ -129,6 +132,7 @@ def resolve_conflict(
         new_path = next_free_name(
             dst=dst,
             template=rename_template,
+            res=res,
         )
         _print(f'Renaming existing to: "{new_path.name}"')
         if not simulate:

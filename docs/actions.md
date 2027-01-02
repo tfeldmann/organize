@@ -73,22 +73,32 @@ rules:
           on_conflict: deduplicate
 ```
 
-Copy into the folder `Invoices`. Keep the filename but do not overwrite existing files.
-To prevent overwriting files, an index is added to the filename, so `somefile.jpg` becomes `somefile 2.jpg`.
-The counter separator is `' '` by default, but can be changed using the `counter_separator` property.
+Copy invoices without overwriting existing files. By default, a second `invoice.pdf`
+becomes `invoice 2.pdf`. This example adds the source file's modification date
+to the new name, producing `invoice 2021-04-11 2.pdf`.
 
 ```yaml
 rules:
   - locations: ~/Desktop/Invoices
     filters:
-      - extension:
-          - pdf
+      - extension: pdf
+      - lastmodified
     actions:
       - copy:
           dest: "~/Documents/Invoices/"
           on_conflict: "rename_new"
-          rename_template: "{name} {counter}{extension}"
+          rename_template: "{name} {lastmodified.strftime('%Y-%m-%d')} {counter}{extension}"
 ```
+
+`rename_template` can use [placeholders](rules.md#templates-and-placeholders)
+from the incoming file and its filters, even with `rename_existing`. The template
+must produce a single filename. When searching subfolders, use
+`{relative_path.parent.name}` to include the source folder's name.
+
+Three placeholders have special meanings in `rename_template`. `{name}` and
+`{extension}` use the destination's stem and suffix, even if the rule includes
+the `name` and `extension` filters. The suffix includes the dot. `{counter}`
+starts at 2 and increases until the name is available.
 
 ## delete
 

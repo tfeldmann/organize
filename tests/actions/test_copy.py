@@ -1,3 +1,6 @@
+import os
+from datetime import UTC, datetime
+
 import pytest
 from conftest import make_files, read_files
 
@@ -135,6 +138,49 @@ def test_copy_conflict(fs, mode, result):
     """
     Config.from_string(config).execute(simulate=False)
     assert read_files("test") == result
+
+
+@pytest.mark.parametrize(
+    "mode, dest_content, renamed_content",
+    [
+        ("rename_new", "existing", "source"),
+        ("deduplicate", "existing", "source"),
+        ("rename_existing", "source", "existing"),
+    ],
+)
+def test_copy_rename_template_uses_source_metadata(
+    fs, mode, dest_content, renamed_content
+):
+    make_files({"West": {"event.xml": "source"}}, "src")
+    modified = datetime(2021, 4, 11, tzinfo=UTC).timestamp()
+    os.utime("src/West/event.xml", (modified, modified))
+    make_files(
+        {"report.txt": "existing", "report 2021-04-11 West 2.txt": "taken"}, "dst"
+    )
+
+    config = f"""
+    rules:
+      - locations: src
+        subfolders: true
+        filters:
+          - name
+          - extension
+          - lastmodified:
+              timezone: UTC
+        actions:
+          - copy:
+              dest: dst/report.txt
+              on_conflict: {mode}
+              rename_template: >-
+                {{name}} {{lastmodified.strftime('%Y-%m-%d')}}
+                {{relative_path.parent.name}} {{counter}}{{extension}}
+    """
+    Config.from_string(config).execute(simulate=False)
+    assert read_files("dst") == {
+        "report.txt": dest_content,
+        "report 2021-04-11 West 2.txt": "taken",
+        "report 2021-04-11 West 3.txt": renamed_content,
+    }
 
 
 def test_copy_deduplicate_conflict(fs):
