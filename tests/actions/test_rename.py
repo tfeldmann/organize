@@ -1,3 +1,6 @@
+import os
+
+import pytest
 from conftest import make_files, read_files
 
 from organize import Config
@@ -130,3 +133,60 @@ def test_filename_move(fs):
     """
     ).execute(simulate=False)
     assert read_files("test") == {"testtest.py": ""}
+
+
+@pytest.mark.parametrize("simulate", (True, False))
+@pytest.mark.parametrize(
+    "mode",
+    ("skip", "overwrite", "deduplicate", "trash", "rename_new", "rename_existing"),
+)
+@pytest.mark.parametrize(
+    "action, option, dest",
+    (("rename", "new_name", "foo.pdf"), ("move", "dest", "/test/foo.pdf")),
+)
+def test_change_case_on_case_insensitive_filesystem(
+    fs, action, option, dest, mode, simulate
+):
+    fs.is_case_sensitive = False
+    make_files({"Foo.PDF": "content"}, "/test")
+    Config(
+        rules=[
+            {
+                "locations": "/test",
+                "actions": [{action: {option: dest, "on_conflict": mode}}],
+            }
+        ]
+    ).execute(simulate=simulate)
+    assert read_files("/test") == {"Foo.PDF" if simulate else "foo.pdf": "content"}
+
+
+def test_copy_changing_case_keeps_source_on_case_insensitive_filesystem(fs):
+    fs.is_case_sensitive = False
+    make_files({"Foo.PDF": "content"}, "/test")
+    Config.from_string(
+        """
+        rules:
+          - locations: "/test"
+            actions:
+            - copy:
+                dest: "/test/foo.pdf"
+                on_conflict: overwrite
+        """
+    ).execute(simulate=False)
+    assert read_files("/test") == {"Foo.PDF": "content"}
+
+
+def test_rename_to_existing_hardlink_is_a_conflict(fs):
+    make_files({"a.txt": "content"}, "/test")
+    os.link("/test/a.txt", "/test/b.txt")
+    Config.from_string(
+        """
+        rules:
+          - locations: "/test"
+            filters:
+            - name: a
+            actions:
+            - rename: "b.txt"
+        """
+    ).execute(simulate=False)
+    assert read_files("/test") == {"b.txt": "content", "b 2.txt": "content"}

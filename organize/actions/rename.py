@@ -65,6 +65,7 @@ class Rename:
             rename_template=self._rename_template,
             simulate=simulate,
             output=output,
+            renames_source=True,
         )
 
         if skip_action:

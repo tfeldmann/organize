@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import filecmp
+import os
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NamedTuple
 
@@ -61,6 +62,22 @@ def next_free_name(dst: Path, template: Template) -> Path:
         counter += 1
 
 
+def is_respelled(path: Path, dst: Path) -> bool:
+    """
+    Whether `dst` is `path` itself with its name spelled differently, for example
+    `a.PDF` and `a.pdf` on a case-insensitive file system. `dst` must exist.
+
+    Hardlinks with different names have their own directory entries and don't count.
+    """
+    return (
+        path.name != dst.name
+        and path.exists()  # might be missing in simulations
+        and path.samefile(dst)
+        and path.parent.samefile(dst.parent)
+        and dst.name not in os.listdir(dst.parent)
+    )
+
+
 def resolve_conflict(
     dst: Path,
     res: Resource,
@@ -68,9 +85,13 @@ def resolve_conflict(
     rename_template: Template,
     simulate: bool,
     output: Output,
+    renames_source: bool = False,
 ) -> ConflictResult:
     """
     Handle a conflict if `dst` already exists.
+
+    `renames_source` must be set by actions that rename the resource to `dst`. Only
+    these can change the spelling (e.g. upper / lower case) of the resource's own name.
     """
     assert res.path is not None
 
@@ -78,12 +99,16 @@ def resolve_conflict(
     if not dst.exists():
         return ConflictResult(skip_action=False, use_dst=dst)
 
+    respelled = is_respelled(res.path, dst)
+    if respelled and renames_source:
+        return ConflictResult(skip_action=False, use_dst=dst)
+
     def _print(msg: str):
         output.msg(res=res, sender="conflict", msg=msg)
 
     _print(f'"{dst}" already exists! (Conflict mode is "{conflict_mode}")')
 
-    if res.path.resolve() == dst.resolve():
+    if respelled or res.path.resolve() == dst.resolve():
         _print("Same resource: Skipped.")
         return ConflictResult(skip_action=True, use_dst=res.path)
 
