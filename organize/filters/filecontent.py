@@ -72,7 +72,12 @@ def _extract_with_pdfminer(path: Path) -> str:
 
 def extract_pdf(path: Path, keep_layout: bool = True) -> str:
     if _pdftotext_available():
-        return _extract_with_pdftotext(path=path, keep_layout=keep_layout)
+        try:
+            return _extract_with_pdftotext(path=path, keep_layout=keep_layout)
+        except (OSError, subprocess.SubprocessError) as e:
+            logger.warning(
+                "pdftotext failed (%s). Falling back to pdfminer library.", e
+            )
     return _extract_with_pdfminer(path=path)
 
 
