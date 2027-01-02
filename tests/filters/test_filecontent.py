@@ -56,3 +56,17 @@ def test_pdftotext_output_does_not_depend_on_locale(monkeypatch):
 
     result = filecontent._extract_with_pdftotext(Path("test.pdf"), keep_layout=True)
     assert result == text
+
+
+def test_extract_pdf_falls_back_to_pdfminer_when_pdftotext_fails(monkeypatch):
+    # A broken pdftotext installation should not hide the file content. See issue #450.
+    def failing_pdftotext(*args, **kwargs):
+        raise subprocess.CalledProcessError(1, ["pdftotext"])
+
+    monkeypatch.setattr(filecontent, "_pdftotext_available", lambda: True)
+    monkeypatch.setattr(filecontent.subprocess, "check_output", failing_pdftotext)
+    monkeypatch.setattr(
+        filecontent, "_extract_with_pdfminer", lambda path: "fallback text"
+    )
+
+    assert filecontent.extract_pdf(Path("test.pdf")) == "fallback text"
