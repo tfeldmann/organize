@@ -106,6 +106,15 @@ def action_pipeline(
             break
 
 
+def real_path(path: Path) -> Path:
+    """
+    Makes pathes comparable: Actions resolve their destination, but the walker's pathes
+    are relative or contain symlinks if the rule's location does.
+    The path itself is not resolved in case it's a symlink created by an action.
+    """
+    return path.parent.resolve() / path.name
+
+
 class Rule(BaseModel):
     name: str | None = None
     enabled: bool = True
@@ -280,7 +289,8 @@ class Rule(BaseModel):
         summary = ReportSummary()
         skip_pathes: set[Path] = set()
         for res in self.walk(rule_nr=rule_nr):
-            if res.path in skip_pathes:
+            # skip the files and folders created by previous actions
+            if skip_pathes and real_path(res.path) in skip_pathes:
                 continue
             result = filter_pipeline(
                 filters=self.filters,
@@ -298,7 +308,7 @@ class Rule(BaseModel):
                         output=output,
                     ):
                         pass
-                    skip_pathes = skip_pathes.union(res.walker_skip_pathes)
+                    skip_pathes.update(real_path(x) for x in res.walker_skip_pathes)
                     summary.success += 1
                 except Exception as e:  # noqa: BLE001
                     output.msg(

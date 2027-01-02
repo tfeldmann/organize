@@ -53,3 +53,23 @@ def test_issue_200(fs):
     assert result == {
         "2022-23-03_20220401_173738.txt": "Datum: 23.03.2022",
     }
+
+
+@pytest.mark.parametrize("location", ["test", "./test", "link"])
+def test_ignore_seen_files_relative_or_symlinked_location(fs, location):
+    make_files({"sub": {}, "foo.txt": ""}, "test")
+    fs.create_symlink("link", "test")
+    config = f"""
+    rules:
+      - locations: {location}
+        subfolders: true
+        filters:
+          - name
+        actions:
+          - copy: "{{location}}/sub/{{name}}-copy.txt"
+    """
+    Config.from_string(config).execute(simulate=False)
+    assert read_files("test") == {
+        "sub": {"foo-copy.txt": ""},
+        "foo.txt": "",
+    }

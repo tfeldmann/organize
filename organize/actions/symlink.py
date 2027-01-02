@@ -78,4 +78,8 @@ class Symlink:
         output.msg(res=res, msg=f"Creating symlink at {dst}", sender=self)
         res.walker_skip_pathes.add(dst)
         if not simulate:
-            dst.symlink_to(target=res.path, target_is_directory=res.is_dir())
+            # a relative target would be looked up in the folder of the symlink
+            dst.symlink_to(
+                target=res.path.absolute(),
+                target_is_directory=res.is_dir(),
+            )

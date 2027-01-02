@@ -6,6 +6,9 @@
 - `size` filter reports conditions it can't parse (e.g. `> 10 megabytes`) instead of
   ignoring them and matching every file
 - Console output and the `write` action escape undecodable filename bytes so processing can continue (#429).
+- `symlink` no longer creates broken links if the location is relative
+- Files created by an action are no longer handled again by the same rule if the location
+  is relative or contains a symlink
 
 ## v3.4.0 (2026-11-15)
 

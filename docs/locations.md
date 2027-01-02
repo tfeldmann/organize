@@ -144,3 +144,13 @@ Then run it with:
 ```sh
 organize sim huge-pic-warner.yaml --working-dir=some/other/dir/
 ```
+
+The placeholders `{path}` and `{location}` are relative as well in this case. Use
+`.absolute()` to get the full path, for example to access the parent of the working dir:
+
+```yaml
+rules:
+  - locations: "."
+    actions:
+      - move: "{location.absolute().parent}/archive/"
+```
