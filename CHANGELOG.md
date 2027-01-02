@@ -6,6 +6,8 @@
 - `size` filter reports conditions it can't parse (e.g. `> 10 megabytes`) instead of
   ignoring them and matching every file
 - Console output and the `write` action escape undecodable filename bytes so processing can continue (#429).
+- No longer crashes with `UnicodeEncodeError` when the output encoding can't represent a
+  character, e.g. when redirecting output to a file on Windows.
 
 ## v3.4.0 (2026-11-15)
 
